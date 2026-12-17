@@ -1,0 +1,29 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to HomeWizard Cloud",
+        "description": "Log in with your HomeWizard Energy account.",
+        "data": {
+          "email": "Email address",
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Update HomeWizard Password",
+        "description": "Enter your new HomeWizard Energy password.",
+        "data": {
+          "password": "New password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email address or password.",
+      "cannot_connect": "Failed to connect to the HomeWizard Cloud."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reconfigure_successful": "Password updated successfully."
+    }
+  }
+}
