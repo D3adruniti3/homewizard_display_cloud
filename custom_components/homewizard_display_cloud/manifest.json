@@ -1,0 +1,15 @@
+{
+  "domain": "homewizard_display_cloud",
+  "name": "HomeWizard Energy Display (Cloud)",
+  "version": "1.0.0",
+  "documentation": "https://github.com/D3adruniti3/homewizard_display_cloud",
+  "issue_tracker": "https://github.com/D3adruniti3/homewizard_display_cloud/issues",
+  "requirements": [
+    "aiohttp>=3.8.0"
+  ],
+  "codeowners": [
+    "@D3adruniti3"
+  ],
+  "config_flow": true,
+  "iot_class": "cloud_push"
+}
