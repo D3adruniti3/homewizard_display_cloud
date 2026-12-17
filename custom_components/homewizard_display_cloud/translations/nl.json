@@ -1,0 +1,29 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbind met HomeWizard Cloud",
+        "description": "Log in met je HomeWizard Energy account.",
+        "data": {
+          "email": "E-mailadres",
+          "password": "Wachtwoord"
+        }
+      },
+      "reconfigure": {
+        "title": "HomeWizard wachtwoord wijzigen",
+        "description": "Vul je nieuwe wachtwoord van je HomeWizard Energy account in.",
+        "data": {
+          "password": "Nieuw wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Ongeldig e-mailadres of wachtwoord.",
+      "cannot_connect": "Kan geen verbinding maken met de HomeWizard Cloud."
+    },
+    "abort": {
+      "already_configured": "Dit account is al geconfigureerd.",
+      "reconfigure_successful": "Wachtwoord succesvol bijgewerkt."
+    }
+  }
+}
