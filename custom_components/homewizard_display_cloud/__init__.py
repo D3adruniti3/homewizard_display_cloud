@@ -50,28 +50,41 @@ class HomeWizardDisplayHub:
         displays = [d for l in locations for d in l.get("devices", []) if d.get("type") == "display"]
         return token, displays
 
+    async def _ping_loop(self, ws):
+        while not ws.closed:
+            await asyncio.sleep(25)
+            await ws.send_json({"type": "ping"})
+
     async def run(self):
         while True:
+            ping_task = None
             try:
                 async with aiohttp.ClientSession() as session:
                     token, displays = await self.get_token_and_displays(session)
                     if not displays:
                         await asyncio.sleep(300)
                         continue
-                    async with session.ws_connect(WS_URL, heartbeat=30) as ws:
-                        await ws.send_json({"type": "hello", "os": "android", "source": "app", "version": "1.0.0", "token": token})
-                        for disp in displays:
-                            dev_id = disp["device_id"]
-                            self.devices.setdefault(dev_id, {"info": disp, "state": {}})
-                            await ws.send_json({"type": "subscribe_device", "device": dev_id})
-                        async for msg in ws:
-                            if msg.type == aiohttp.WSMsgType.TEXT:
-                                self.handle_message(json.loads(msg.data))
-                            elif msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.ERROR):
-                                break
+                    async with asyncio.timeout(1800):
+                        async with session.ws_connect(WS_URL, heartbeat=30) as ws:
+                            await ws.send_json({"type": "hello", "os": "android", "source": "app", "version": "1.0.1", "token": token})
+                            for disp in displays:
+                                dev_id = disp["device_id"]
+                                self.devices.setdefault(dev_id, {"info": disp, "state": {}})
+                                await ws.send_json({"type": "subscribe_device", "device": dev_id})
+                            ping_task = asyncio.create_task(self._ping_loop(ws))
+                            async for msg in ws:
+                                if msg.type == aiohttp.WSMsgType.TEXT:
+                                    self.handle_message(json.loads(msg.data))
+                                elif msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.ERROR):
+                                    break
+            except TimeoutError:
+                _LOGGER.debug("HomeWizard Display Cloud sessie vernieuwen na 30 min")
             except Exception as err:
                 _LOGGER.error("HomeWizard Display Cloud fout: %s", err)
                 await asyncio.sleep(30)
+            finally:
+                if ping_task:
+                    ping_task.cancel()
 
     def handle_message(self, data):
         t, dev_id = data.get("type"), data.get("device")
@@ -85,17 +98,3 @@ class HomeWizardDisplayHub:
                 if op.get("op") == "replace" and op.get("path", "").startswith("/state/"):
                     state[op["path"].replace("/state/", "")] = op.get("value")
             self.notify()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
